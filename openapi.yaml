@@ -61,7 +61,7 @@ paths:
               description: URI створеного ресурсу посилання
               schema:
                 type: string
-                example: /api/links/aB3xK9
+                example: /api/links/google
           content:
             application/json:
               schema:
@@ -210,7 +210,7 @@ paths:
               schema:
                 type: string
                 format: uri
-                example: https://developer.mozilla.org/en-US/docs/Web/HTTP
+                example: https://www.google.com
         '404':
           description: Коротке посилання не знайдено
           content:
@@ -236,7 +236,7 @@ components:
         minLength: 3
         maxLength: 32
         pattern: '^[a-zA-Z0-9_-]+$'
-        example: aB3xK9
+        example: google
 
   schemas:
     HealthResponse:
@@ -263,14 +263,14 @@ components:
           type: string
           format: uri
           description: Оригінальна довга URL-адреса (лише протоколи http або https)
-          example: https://developer.mozilla.org/en-US/docs/Web/HTTP
+          example: https://www.google.com
         alias:
           type: string
           minLength: 3
           maxLength: 32
           pattern: '^[a-zA-Z0-9_-]+$'
           description: "Необов'язковий власний короткий код (3–32 символи: латиниця, цифри, дефіс, підкреслення)"
-          example: mdn-http
+          example: google
 
     UpdateLinkRequest:
       type: object
@@ -281,7 +281,7 @@ components:
           type: string
           format: uri
           description: Нова цільова URL-адреса (лише http або https)
-          example: https://nodejs.org/en/docs
+          example: https://www.google.com/maps
 
     Link:
       type: object
@@ -294,15 +294,15 @@ components:
       properties:
         code:
           type: string
-          example: aB3xK9
+          example: google
         short_url:
           type: string
           format: uri
-          example: http://localhost:8080/aB3xK9
+          example: http://localhost:8080/google
         original_url:
           type: string
           format: uri
-          example: https://developer.mozilla.org/en-US/docs/Web/HTTP
+          example: https://www.google.com
         clicks:
           type: integer
           minimum: 0
@@ -310,7 +310,7 @@ components:
         created_at:
           type: string
           format: date-time
-          example: '2026-12-01T10:15:30.000Z'
+          example: '2026-12-01T10:00:00.000Z'
 
     ErrorResponse:
       type: object
