@@ -106,6 +106,52 @@ app.post('/api/links', async (req, res) => {
   });
 });
 
+app.get('/api/links', async (req, res) => {
+  const rows = await db.any(
+    `SELECT code, original_url, clicks, created_at
+     FROM links
+     ORDER BY created_at DESC`
+  );
+  res.status(200).json(rows.map(formatLinkResponse));
+});
+
+app.get('/api/links/:code', async (req, res) => {
+  const row = await db.oneOrNone(
+    `SELECT code, original_url, clicks, created_at
+     FROM links
+     WHERE code = $1`,
+    [req.params.code]
+  );
+
+  if (!row) {
+    return res.status(404).json({
+      error: 'NOT_FOUND',
+      message: `Посилання з кодом "${req.params.code}" не знайдено.`,
+    });
+  }
+
+  res.status(200).json(formatLinkResponse(row));
+});
+
+app.get('/:code', async (req, res) => {
+  const row = await db.oneOrNone(
+    `UPDATE links
+     SET clicks = clicks + 1
+     WHERE code = $1
+     RETURNING original_url`,
+    [req.params.code]
+  );
+
+  if (!row) {
+    return res.status(404).json({
+      error: 'NOT_FOUND',
+      message: `Коротке посилання "${req.params.code}" не знайдено.`,
+    });
+  }
+
+  res.redirect(302, row.original_url);
+});
+
 app.use((err, req, res, next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
