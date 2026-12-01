@@ -79,7 +79,6 @@ app.post('/api/links', async (req, res) => {
     }
   }
 
-  // Автоматична генерація унікального 6-символьного коду з обробкою можливих колізій
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = generateShortCode();
     try {
@@ -131,6 +130,59 @@ app.get('/api/links/:code', async (req, res) => {
   }
 
   res.status(200).json(formatLinkResponse(row));
+});
+
+app.patch('/api/links/:code', async (req, res) => {
+  if (!req.is('application/json') || !req.body || typeof req.body !== 'object') {
+    return res.status(400).json({
+      error: 'BAD_REQUEST',
+      message: 'Запит повинен містити тіло у форматі JSON (Content-Type: application/json).',
+    });
+  }
+
+  const { url } = req.body;
+
+  if (!isValidHttpUrl(url)) {
+    return res.status(400).json({
+      error: 'BAD_REQUEST',
+      message: 'Поле "url" є обов’язковим і повинно містити коректну http або https адресу.',
+    });
+  }
+
+  const updated = await db.oneOrNone(
+    `UPDATE links
+     SET original_url = $1
+     WHERE code = $2
+     RETURNING code, original_url, clicks, created_at`,
+    [url.trim(), req.params.code]
+  );
+
+  if (!updated) {
+    return res.status(404).json({
+      error: 'NOT_FOUND',
+      message: `Посилання з кодом "${req.params.code}" не знайдено.`,
+    });
+  }
+
+  res.status(200).json(formatLinkResponse(updated));
+});
+
+app.delete('/api/links/:code', async (req, res) => {
+  const deleted = await db.oneOrNone(
+    `DELETE FROM links
+     WHERE code = $1
+     RETURNING code`,
+    [req.params.code]
+  );
+
+  if (!deleted) {
+    return res.status(404).json({
+      error: 'NOT_FOUND',
+      message: `Посилання з кодом "${req.params.code}" не знайдено.`,
+    });
+  }
+
+  res.status(204).send();
 });
 
 app.get('/:code', async (req, res) => {
